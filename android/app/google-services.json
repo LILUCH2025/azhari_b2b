@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "360235028425",
+    "project_id": "azahrib2b",
+    "storage_bucket": "azahrib2b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:360235028425:android:5da46bee46b59b86cde218",
+        "android_client_info": {
+          "package_name": "com.example.azhari_b2b"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHtIjuBzDvOu8zWJVC79I4KJvy6cCoPB4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
