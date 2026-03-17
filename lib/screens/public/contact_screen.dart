@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 class ContactScreen extends StatelessWidget {
   const ContactScreen({super.key});
 
-  // روابط وسائل التواصل
   final String facebookUrl =
       'https://www.facebook.com/share/14Sez1MSK8y/?mibextid=wwXIfr';
   final String instagramUrl =
@@ -16,14 +15,14 @@ class ContactScreen extends StatelessWidget {
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      debugPrint('Could not launch $url');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final bool isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final bool isWide = MediaQuery.of(context).size.width > 800;
+
     return Scaffold(
       backgroundColor: Colors.orange.shade50,
       body: SafeArea(
@@ -32,7 +31,6 @@ class ContactScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 30),
 
-              // العنوان فوق الشعار
               Text(
                 isAr ? 'اتصل بنا' : 'Contact Us',
                 style: const TextStyle(
@@ -44,69 +42,30 @@ class ContactScreen extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              // شعار كبير وواضح
-              Center(
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  height: 180, // كبير وواضح
-                ),
+              Image.asset(
+                'assets/images/logo.png',
+                height: 180,
               ),
 
               const SizedBox(height: 40),
 
-              // بطاقة المعلومات
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                padding: const EdgeInsets.all(25),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(
-                    colors: [Colors.orange.shade100, Colors.orange.shade300],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.orange.withOpacity(0.2),
-                      blurRadius: 15,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Column(
+              // 👇 هنا أهم تعديل (بطاقتين)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: isWide
+                    ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '📞 2135605579577',
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '📧 azhari.ouleddjellal@gmail.com',
-                      style: const TextStyle(fontSize: 18),
-                    ),
+                    Expanded(child: _contactCard(isAr)),
+                    const SizedBox(width: 20),
+                    Expanded(child: _formCard(isAr)),
+                  ],
+                )
+                    : Column(
+                  children: [
+                    _contactCard(isAr),
                     const SizedBox(height: 20),
-                    Text(
-                      isAr
-                          ? 'يمكنك التواصل معنا لأي استفسار أو حجز رحلات.'
-                          : 'You can contact us for any inquiries or trip bookings.',
-                      style: const TextStyle(fontSize: 16),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 25),
-
-                    // أزرار التواصل
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _socialButton(Icons.facebook, Colors.blue, facebookUrl),
-                        const SizedBox(width: 25),
-                        _socialButton(Icons.camera_alt, Colors.pink, instagramUrl),
-                        const SizedBox(width: 25),
-                        _socialButton(Icons.location_on, Colors.red, mapsUrl),
-                      ],
-                    ),
+                    _formCard(isAr),
                   ],
                 ),
               ),
@@ -119,28 +78,141 @@ class ContactScreen extends StatelessWidget {
     );
   }
 
-  // زر تواصل اجتماعي دائري وجميل
+  // 🔹 بطاقة معلومات الاتصال
+  Widget _contactCard(bool isAr) {
+    return Container(
+      padding: const EdgeInsets.all(25),
+      decoration: _cardStyle(),
+      child: Column(
+        children: [
+          const Text(
+            '📞 2135605579577',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            '📧 azhari.ouleddjellal@gmail.com',
+            style: TextStyle(fontSize: 18),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            isAr
+                ? 'يمكنك التواصل معنا لأي استفسار أو حجز رحلات.'
+                : 'You can contact us for any inquiries.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 25),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _socialButton(Icons.facebook, Colors.blue, facebookUrl),
+              const SizedBox(width: 20),
+              _socialButton(Icons.camera_alt, Colors.pink, instagramUrl),
+              const SizedBox(width: 20),
+              _socialButton(Icons.location_on, Colors.red, mapsUrl),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 🔹 بطاقة الفورم (إرسال رسالة)
+  Widget _formCard(bool isAr) {
+    final nameController = TextEditingController();
+    final emailController = TextEditingController();
+    final messageController = TextEditingController();
+
+    return Container(
+      padding: const EdgeInsets.all(25),
+      decoration: _cardStyle(),
+      child: Column(
+        children: [
+          TextField(
+            controller: nameController,
+            decoration: InputDecoration(
+              labelText: isAr ? 'الاسم' : 'Name',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          const SizedBox(height: 15),
+          TextField(
+            controller: emailController,
+            decoration: InputDecoration(
+              labelText: isAr ? 'البريد الإلكتروني' : 'Email',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          const SizedBox(height: 15),
+          TextField(
+            controller: messageController,
+            maxLines: 4,
+            decoration: InputDecoration(
+              labelText: isAr ? 'اكتب رسالتك' : 'Message',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // زر إرسال
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepOrange,
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () {
+                // هنا تقدر تربطها مع Firebase ولا Email
+                debugPrint('Message sent');
+              },
+              child: Text(
+                isAr ? 'إرسال' : 'Send',
+                style: const TextStyle(fontSize: 18),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 🔹 تصميم موحد للبطاقات
+  BoxDecoration _cardStyle() {
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      gradient: LinearGradient(
+        colors: [Colors.orange.shade100, Colors.orange.shade300],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.orange.withOpacity(0.2),
+          blurRadius: 15,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
+  }
+
   Widget _socialButton(IconData icon, Color color, String url) {
     return GestureDetector(
       onTap: () => _launchUrl(url),
       child: Container(
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.5),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            ),
-          ],
         ),
-        padding: const EdgeInsets.all(15),
-        child: Icon(
-          icon,
-          color: Colors.white,
-          size: 28,
-        ),
+        child: Icon(icon, color: Colors.white),
       ),
     );
   }
