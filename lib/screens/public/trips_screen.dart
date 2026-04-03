@@ -19,7 +19,6 @@ class _TripsScreenState extends State<TripsScreen> {
     checkAgency();
   }
 
-  // تحقق إذا كان المستخدم وكالة مسجلة
   Future<void> checkAgency() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
@@ -57,110 +56,123 @@ class _TripsScreenState extends State<TripsScreen> {
         backgroundColor: Colors.deepOrangeAccent,
         elevation: 3,
       ),
-      body: Container(
-        color: Colors.grey.shade100,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // نص ترحيبي في الأعلى
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.deepOrange.shade50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                isAr
-                    ? 'مرحبًا بك في صفحة رحلات وكالة أزهري! استمتع بمشاهدة رحلاتنا المميزة.'
-                    : 'Welcome to Azhari Travel trips! Enjoy our exciting trips.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
+      body: Stack(
+        children: [
+          // الصورة كخلفية
+          Positioned.fill(
+            child: Image.asset(
+              'assets/voyage.jpg', // ضعي الصورة في assets
+              fit: BoxFit.cover,
             ),
-            const SizedBox(height: 20),
+          ),
 
-            // قائمة الرحلات في نصف الشاشة
-            Expanded(
-              child: ListView.builder(
-                itemCount: trips.length,
-                itemBuilder: (context, index) {
-                  return Card(
-                    elevation: 6,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Colors.orange.shade50, Colors.orange.shade100],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-                      alignment: Alignment.center,
-                      child: Text(
-                        trips[index],
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.orange.shade700,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // زر التفاصيل - يعمل فقط للوكالات
-            isAgencyUser == null
-                ? const CircularProgressIndicator()
-                : SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepOrange,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
+          // المحتوى فوق الخلفية
+          Container(
+            color: Colors.white.withOpacity(0.85), // طبقة شفافة لتوضيح النصوص
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                // نص ترحيبي
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.deepOrange.shade50,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  elevation: 5,
+                  child: Text(
+                    isAr
+                        ? 'مرحبًا بك في صفحة رحلات وكالة أزهري! استمتع بمشاهدة رحلاتنا المميزة.'
+                        : 'Welcome to Azhari Travel trips! Enjoy our exciting trips.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
                 ),
-                onPressed: () {
-                  if (isAgencyUser == true) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const TripDetailsScreen()),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(isAr
-                            ? 'الرجاء تسجيل الدخول أولاً'
-                            : 'Please login first'),
-                        backgroundColor: Colors.black87,
-                        behavior: SnackBarBehavior.floating,
+                const SizedBox(height: 20),
+
+                // قائمة الرحلات
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: trips.length,
+                    itemBuilder: (context, index) {
+                      return Card(
+                        elevation: 6,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        margin: const EdgeInsets.symmetric(vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [Colors.orange.shade50, Colors.orange.shade100],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                          alignment: Alignment.center,
+                          child: Text(
+                            trips[index],
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange.shade700,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // زر التفاصيل
+                isAgencyUser == null
+                    ? const CircularProgressIndicator()
+                    : SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepOrange,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    );
-                  }
-                },
-                child: Text(isAr ? 'تفاصيل الرحلات' : 'Trips Details'),
-              ),
+                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      elevation: 5,
+                    ),
+                    onPressed: () {
+                      if (isAgencyUser == true) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const TripDetailsScreen()),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(isAr
+                                ? 'الرجاء تسجيل الدخول أولاً'
+                                : 'Please login first'),
+                            backgroundColor: Colors.black87,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    },
+                    child: Text(isAr ? 'تفاصيل الرحلات' : 'Trips Details'),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
-            const SizedBox(height: 20),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

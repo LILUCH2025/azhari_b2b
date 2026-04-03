@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../public/home_screen.dart';
 import '../public/omra_screen.dart';
 import '../public/visa_screen.dart';
-import '../public/trips_screen.dart'; // صفحة الرحلات
-import '../public/ads_screen.dart';   // صفحة الإعلانات
+import '../public/trips_screen.dart';
+import '../public/ads_screen.dart';
 import 'MessagesScreen.dart';
+import '../auth/login_screen.dart'; // أو الصفحة الرئيسية
 
 class AgencyHome extends StatelessWidget {
   final String agencyId;
@@ -32,12 +34,13 @@ class AgencyHome extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 30),
-
             _btn(context, '✈️ عروض الرحلات'),
             _btn(context, '📄 ملفات الفيزا'),
             _btn(context, '📢 الإعلانات'),
             _btn(context, '💬 الرسائل'),
             _btn(context, '🕋 رحلات العمرة'),
+            const SizedBox(height: 20),
+            _logoutBtn(context), // زر تسجيل خروج
           ],
         ),
       ),
@@ -56,50 +59,63 @@ class AgencyHome extends StatelessWidget {
           if (text == '✈️ عروض الرحلات') {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const TripsScreen(), // ربط زر الرحلات
-              ),
+              MaterialPageRoute(builder: (_) => const TripsScreen()),
             );
           }
 
           if (text == '📄 ملفات الفيزا') {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const VisaScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const VisaScreen()),
             );
           }
 
           if (text == '📢 الإعلانات') {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const AdsScreen(), // ربط زر الإعلانات
-              ),
+              MaterialPageRoute(builder: (_) => const AdsScreen()),
             );
           }
 
           if (text == '💬 الرسائل') {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => MessagesScreen(agencyId: agencyId),
-              ),
+              MaterialPageRoute(builder: (_) => MessagesScreen(agencyId: agencyId)),
             );
           }
 
           if (text == '🕋 رحلات العمرة') {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const OmraScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const OmraScreen()),
             );
           }
         },
         child: Text(text),
       ),
     );
+  }
+
+  Widget _logoutBtn(BuildContext context) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.red,
+        minimumSize: const Size(double.infinity, 50),
+      ),
+      onPressed: () {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(
+              onChangeLanguage: () {}, // دالة فارغة
+              isLoggedIn: false,
+            ),
+          ),
+              (route) => false,
+        );
+      },
+      child: const Text("تسجيل خروج"),
+    );
+
   }
 }

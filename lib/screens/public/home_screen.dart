@@ -117,7 +117,6 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
 
-      /// 🔵 صورة خلفية للصفحة كلها
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
@@ -126,21 +125,17 @@ class HomeScreen extends StatelessWidget {
             alignment: Alignment.topCenter,
           ),
         ),
-
         child: Container(
           color: Colors.black.withOpacity(0.55),
-
           child: SingleChildScrollView(
             child: Column(
               children: [
-
                 const SizedBox(height: 120),
 
-                /// النص فوق الصورة
                 Text(
                   isAr
-                      ? 'منصة تعاون بين وكالات السياحة و السفر'
-                      : 'Plateforme de collaboration entre agences de voyage',
+                      ? 'مرحبا بكم في منصة تعاون بين وكالات السياحة و السفر'
+                      : 'Bienvenue Plateforme de collaboration entre agences de voyage',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
@@ -169,8 +164,8 @@ class HomeScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) =>
-                          const LoginScreen()),
+                        builder: (_) => const LoginScreen(),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -184,7 +179,6 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 100),
 
-                /// قسم من نحن
                 _sectionTitle(
                     isAr ? 'من نحن' : 'À propos'),
 
@@ -203,7 +197,6 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 40),
 
-                /// خدماتنا
                 _sectionTitle(
                     isAr ? 'خدماتنا' : 'Nos services'),
 
@@ -212,24 +205,38 @@ class HomeScreen extends StatelessWidget {
                   child: Wrap(
                     spacing: 20,
                     runSpacing: 20,
-                    alignment:
-                    WrapAlignment.center,
+                    alignment: WrapAlignment.center,
                     children: [
-                      _serviceCard(Icons.campaign,
-                          isAr ? 'إعلانات' : 'Annonces'),
-                      _serviceCard(Icons.flight,
-                          isAr ? 'رحلات' : 'Voyages'),
-                      _serviceCard(Icons.assignment,
-                          isAr ? 'فيزا' : 'Visas'),
-                      _serviceCard(Icons.mosque,
-                          isAr ? 'عمرة' : 'Omra'),
+                      _serviceCard(
+                        context,
+                        Icons.campaign,
+                        isAr ? 'إعلانات' : 'Annonces',
+                        const AdsScreen(),
+                      ),
+                      _serviceCard(
+                        context,
+                        Icons.flight,
+                        isAr ? 'رحلات' : 'Voyages',
+                        const TripsScreen(),
+                      ),
+                      _serviceCard(
+                        context,
+                        Icons.assignment,
+                        isAr ? 'فيزا' : 'Visas',
+                        const VisaScreen(),
+                      ),
+                      _serviceCard(
+                        context,
+                        Icons.mosque,
+                        isAr ? 'عمرة' : 'Omra',
+                        const OmraScreen(),
+                      ),
                     ],
                   ),
                 ),
 
                 const SizedBox(height: 60),
 
-                /// اتصل بنا
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(30),
@@ -290,50 +297,61 @@ class HomeScreen extends StatelessWidget {
       case 'من نحن':
       case 'À propos':
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) =>
-                const AboutUsScreen()));
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AboutUsScreen(),
+          ),
+        );
         break;
+
       case 'الإعلانات':
       case 'Annonces':
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) =>
-                const AdsScreen()));
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AdsScreen(),
+          ),
+        );
         break;
+
       case 'الرحلات':
       case 'Voyages':
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) =>
-                const TripsScreen()));
+          context,
+          MaterialPageRoute(
+            builder: (_) => const TripsScreen(),
+          ),
+        );
         break;
+
       case 'الفيزا':
       case 'Visas':
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) =>
-                const VisaScreen()));
+          context,
+          MaterialPageRoute(
+            builder: (_) => const VisaScreen(),
+          ),
+        );
         break;
+
       case 'العمرة':
       case 'Omra':
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) =>
-                const OmraScreen()));
+          context,
+          MaterialPageRoute(
+            builder: (_) => const OmraScreen(),
+          ),
+        );
         break;
+
       case 'اتصل بنا':
       case 'Contact':
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) =>
-                const ContactScreen()));
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ContactScreen(),
+          ),
+        );
         break;
     }
   }
@@ -350,30 +368,51 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _serviceCard(
-      IconData icon, String title) {
-    return Container(
-      width: 180,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
+      BuildContext context,
+      IconData icon,
+      String title,
+      Widget page,
+      ) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => page,
+          ),
+        );
+      },
+      child: Container(
+        width: 180,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius:
+          BorderRadius.circular(12),
+          boxShadow: const [
+            BoxShadow(
               color: Colors.black12,
-              blurRadius: 6)
-        ],
-      ),
-      child: Column(
-        children: [
-          Icon(icon,
+              blurRadius: 6,
+            )
+          ],
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
               size: 40,
-              color: Colors.orange),
-          const SizedBox(height: 10),
-          Text(title,
+              color: Colors.orange,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
               style: const TextStyle(
-                  fontSize: 16)),
-        ],
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

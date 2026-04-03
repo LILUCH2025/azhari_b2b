@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../public/home_screen.dart';
+import 'AdminCustomerMessagesScreen.dart';
 import 'AdminMessagesScreen.dart';
 import 'admin_add_omra_screen.dart';
 import 'add_user_page.dart';
@@ -93,6 +95,18 @@ class AdminDashboard extends StatelessWidget {
                     );
                   },
                 ),
+                _dashboardButton(
+                  icon: Icons.message_outlined,
+                  text: 'رسائل الزبائن',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AdminCustomerMessagesScreen(),
+                      ),
+                    );
+                  },
+                ),
 
                 _dashboardButton(
                   icon: Icons.message_outlined,
@@ -103,6 +117,26 @@ class AdminDashboard extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (_) => const AdminMessagesScreen(),
                       ),
+                    );
+                  },
+                ),
+                _dashboardButton(
+                  icon: Icons.logout,
+                  text: 'تسجيل الخروج',
+                  onPressed: () {
+                    // هنا يمكن إضافة أي عملية تسجيل خروج إذا كنت تستخدم Firebase Auth
+                    // FirebaseAuth.instance.signOut();
+
+                    // ثم إعادة التوجيه للصفحة الرئيسية
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => HomeScreen(
+                          onChangeLanguage: () {}, // أو دالة التحكم في اللغة عندك
+                          isLoggedIn: false,       // بعد تسجيل الخروج
+                        ),
+                      ),
+                          (route) => false,
                     );
                   },
                 ),

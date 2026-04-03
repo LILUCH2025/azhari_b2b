@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ContactScreen extends StatelessWidget {
+class ContactScreen extends StatefulWidget {
   const ContactScreen({super.key});
 
+  @override
+  State<ContactScreen> createState() => _ContactScreenState();
+}
+
+class _ContactScreenState extends State<ContactScreen> {
+  // روابط وسائل التواصل
   final String facebookUrl =
       'https://www.facebook.com/share/14Sez1MSK8y/?mibextid=wwXIfr';
   final String instagramUrl =
@@ -11,6 +18,12 @@ class ContactScreen extends StatelessWidget {
   final String mapsUrl =
       'https://maps.app.goo.gl/XAivjnYRwHcmdssK7';
 
+  // Controllers
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController messageController = TextEditingController();
+
+  // فتح الروابط
   void _launchUrl(String url) async {
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
@@ -30,7 +43,6 @@ class ContactScreen extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 30),
-
               Text(
                 isAr ? 'اتصل بنا' : 'Contact Us',
                 style: const TextStyle(
@@ -39,17 +51,12 @@ class ContactScreen extends StatelessWidget {
                   color: Colors.deepOrange,
                 ),
               ),
-
               const SizedBox(height: 20),
-
               Image.asset(
                 'assets/images/logo.png',
                 height: 180,
               ),
-
               const SizedBox(height: 40),
-
-              // 👇 هنا أهم تعديل (بطاقتين)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: isWide
@@ -69,7 +76,6 @@ class ContactScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               const SizedBox(height: 50),
             ],
           ),
@@ -78,7 +84,7 @@ class ContactScreen extends StatelessWidget {
     );
   }
 
-  // 🔹 بطاقة معلومات الاتصال
+  // بطاقة معلومات الاتصال
   Widget _contactCard(bool isAr) {
     return Container(
       padding: const EdgeInsets.all(25),
@@ -117,12 +123,8 @@ class ContactScreen extends StatelessWidget {
     );
   }
 
-  // 🔹 بطاقة الفورم (إرسال رسالة)
+  // بطاقة نموذج الإرسال + Firestore
   Widget _formCard(bool isAr) {
-    final nameController = TextEditingController();
-    final emailController = TextEditingController();
-    final messageController = TextEditingController();
-
     return Container(
       padding: const EdgeInsets.all(25),
       decoration: _cardStyle(),
@@ -159,8 +161,6 @@ class ContactScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-
-          // زر إرسال
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -171,10 +171,7 @@ class ContactScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              onPressed: () {
-                // هنا تقدر تربطها مع Firebase ولا Email
-                debugPrint('Message sent');
-              },
+              onPressed: _sendMessage,
               child: Text(
                 isAr ? 'إرسال' : 'Send',
                 style: const TextStyle(fontSize: 18),
@@ -186,7 +183,50 @@ class ContactScreen extends StatelessWidget {
     );
   }
 
-  // 🔹 تصميم موحد للبطاقات
+  // وظيفة إرسال الرسالة
+  void _sendMessage() async {
+    if (nameController.text.isEmpty ||
+        emailController.text.isEmpty ||
+        messageController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('يرجى ملء جميع الحقول'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await FirebaseFirestore.instance.collection('customer_messages').add({
+        'name': nameController.text.trim(),
+        'email': emailController.text.trim(),
+        'message': messageController.text.trim(),
+        'timestamp': FieldValue.serverTimestamp(),
+        'status': 'pending', // حالة غير مضافة للرد
+      });
+
+      nameController.clear();
+      emailController.clear();
+      messageController.clear();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تم إرسال رسالتك بنجاح'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('حدث خطأ: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  // تصميم موحد للبطاقات
   BoxDecoration _cardStyle() {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(20),
@@ -203,6 +243,7 @@ class ContactScreen extends StatelessWidget {
     );
   }
 
+  // أزرار وسائل التواصل
   Widget _socialButton(IconData icon, Color color, String url) {
     return GestureDetector(
       onTap: () => _launchUrl(url),
