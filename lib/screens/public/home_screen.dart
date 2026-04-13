@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart'; // 👈 إضافة جديدة
+
 import '../auth/login_screen.dart';
 import 'about_us_screen.dart';
 import 'contact_screen.dart';
@@ -15,6 +17,17 @@ class HomeScreen extends StatelessWidget {
     required this.onChangeLanguage,
     required bool isLoggedIn,
   });
+
+  // 👇 فتح رابط التحميل
+  Future<void> _downloadApp() async {
+    final Uri url = Uri.parse(
+      'https://github.com/LILUCH2025/azhari_b2b/releases/download/v1.0/app-release.apk',
+    );
+
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      throw 'Could not launch $url';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +69,7 @@ class HomeScreen extends StatelessWidget {
           _menuItem(context, isAr ? 'اتصل بنا' : 'Contact'),
           IconButton(
             onPressed: onChangeLanguage,
-            icon: const Icon(Icons.language,
-                color: Colors.white),
+            icon: const Icon(Icons.language, color: Colors.white),
           ),
           const SizedBox(width: 15),
         ]
@@ -71,42 +83,30 @@ class HomeScreen extends StatelessWidget {
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration:
-              const BoxDecoration(color: Colors.orange),
+              decoration: const BoxDecoration(color: Colors.orange),
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: const [
                   Icon(Icons.flight_takeoff,
                       size: 40, color: Colors.white),
                   SizedBox(height: 10),
                   Text(
                     'Azhari Travel',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20),
+                    style: TextStyle(color: Colors.white, fontSize: 20),
                   ),
                 ],
               ),
             ),
-            _drawerItem(context,
-                isAr ? 'الرئيسية' : 'Accueil'),
-            _drawerItem(
-                context, isAr ? 'من نحن' : 'À propos'),
-            _drawerItem(
-                context, isAr ? 'الإعلانات' : 'Annonces'),
-            _drawerItem(
-                context, isAr ? 'الرحلات' : 'Voyages'),
-            _drawerItem(
-                context, isAr ? 'الفيزا' : 'Visas'),
-            _drawerItem(
-                context, isAr ? 'العمرة' : 'Omra'),
-            _drawerItem(
-                context, isAr ? 'اتصل بنا' : 'Contact'),
+            _drawerItem(context, isAr ? 'الرئيسية' : 'Accueil'),
+            _drawerItem(context, isAr ? 'من نحن' : 'À propos'),
+            _drawerItem(context, isAr ? 'الإعلانات' : 'Annonces'),
+            _drawerItem(context, isAr ? 'الرحلات' : 'Voyages'),
+            _drawerItem(context, isAr ? 'الفيزا' : 'Visas'),
+            _drawerItem(context, isAr ? 'العمرة' : 'Omra'),
+            _drawerItem(context, isAr ? 'اتصل بنا' : 'Contact'),
             const Divider(),
             ListTile(
-              leading:
-              const Icon(Icons.language),
+              leading: const Icon(Icons.language),
               title: const Text('Language'),
               onTap: () {
                 Navigator.pop(context);
@@ -179,8 +179,7 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 100),
 
-                _sectionTitle(
-                    isAr ? 'من نحن' : 'À propos'),
+                _sectionTitle(isAr ? 'من نحن' : 'À propos'),
 
                 Padding(
                   padding: const EdgeInsets.all(16),
@@ -189,16 +188,13 @@ class HomeScreen extends StatelessWidget {
                         ? 'وكالة أزهري للسياحة و السفر تقدم خدمات متكاملة تشمل الرحلات، ملفات الفيزا، العمرة و الإعلانات السياحية.'
                         : 'Azhari Travel provides complete services including trips, visa files, Omra, and travel advertisements.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.white),
+                    style: const TextStyle(fontSize: 16, color: Colors.white),
                   ),
                 ),
 
                 const SizedBox(height: 40),
 
-                _sectionTitle(
-                    isAr ? 'خدماتنا' : 'Nos services'),
+                _sectionTitle(isAr ? 'خدماتنا' : 'Nos services'),
 
                 Padding(
                   padding: const EdgeInsets.all(16),
@@ -207,54 +203,70 @@ class HomeScreen extends StatelessWidget {
                     runSpacing: 20,
                     alignment: WrapAlignment.center,
                     children: [
-                      _serviceCard(
-                        context,
-                        Icons.campaign,
-                        isAr ? 'إعلانات' : 'Annonces',
-                        const AdsScreen(),
-                      ),
-                      _serviceCard(
-                        context,
-                        Icons.flight,
-                        isAr ? 'رحلات' : 'Voyages',
-                        const TripsScreen(),
-                      ),
-                      _serviceCard(
-                        context,
-                        Icons.assignment,
-                        isAr ? 'فيزا' : 'Visas',
-                        const VisaScreen(),
-                      ),
-                      _serviceCard(
-                        context,
-                        Icons.mosque,
-                        isAr ? 'عمرة' : 'Omra',
-                        const OmraScreen(),
-                      ),
+                      _serviceCard(context, Icons.campaign,
+                          isAr ? 'إعلانات' : 'Annonces', const AdsScreen()),
+                      _serviceCard(context, Icons.flight,
+                          isAr ? 'رحلات' : 'Voyages', const TripsScreen()),
+                      _serviceCard(context, Icons.assignment,
+                          isAr ? 'فيزا' : 'Visas', const VisaScreen()),
+                      _serviceCard(context, Icons.mosque,
+                          isAr ? 'عمرة' : 'Omra', const OmraScreen()),
                     ],
                   ),
                 ),
 
                 const SizedBox(height: 60),
 
+                // 👇 فقط هذا القسم تم تعديله
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(30),
                   color: Colors.black54,
                   child: Column(
                     children: [
-                      _sectionTitle(isAr
-                          ? 'اتصل بنا'
-                          : 'Contactez-nous'),
+                      _sectionTitle(isAr ? 'اتصل بنا' : 'Contactez-nous'),
                       const SizedBox(height: 10),
-                      const Text(
-                        '📞 213560579577\n'
-                            '📧 AZHARI.OULEDDJELLAL@GMAIL.COM\n'
-                            '📍 شارع استقلال - أولاد جلال',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.white),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              '📞 213560579577\n'
+                                  '📧 AZHARI.OULEDDJELLAL@GMAIL.COM\n'
+                                  '📍 شارع استقلال - أولاد جلال',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontSize: 16, color: Colors.white),
+                            ),
+                          ),
+
+                          const SizedBox(width: 15),
+
+                          // 👇 زر تحميل دائري
+                          GestureDetector(
+                            onTap: _downloadApp,
+                            child: Container(
+                              width: 70,
+                              height: 70,
+                              decoration: const BoxDecoration(
+                                color: Colors.orange,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Center(
+                                child: Text(
+                                  'تحميل\nتطبيق',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -269,19 +281,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _menuItem(
-      BuildContext context, String title) {
+  Widget _menuItem(BuildContext context, String title) {
     return TextButton(
-      onPressed: () =>
-          _navigate(context, title),
-      child: Text(title,
-          style: const TextStyle(
-              color: Colors.white)),
+      onPressed: () => _navigate(context, title),
+      child: Text(title, style: const TextStyle(color: Colors.white)),
     );
   }
 
-  Widget _drawerItem(
-      BuildContext context, String title) {
+  Widget _drawerItem(BuildContext context, String title) {
     return ListTile(
       title: Text(title),
       onTap: () {
@@ -291,16 +298,13 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _navigate(
-      BuildContext context, String title) {
+  void _navigate(BuildContext context, String title) {
     switch (title) {
       case 'من نحن':
       case 'À propos':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const AboutUsScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const AboutUsScreen()),
         );
         break;
 
@@ -308,9 +312,7 @@ class HomeScreen extends StatelessWidget {
       case 'Annonces':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const AdsScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const AdsScreen()),
         );
         break;
 
@@ -318,9 +320,7 @@ class HomeScreen extends StatelessWidget {
       case 'Voyages':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const TripsScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const TripsScreen()),
         );
         break;
 
@@ -328,9 +328,7 @@ class HomeScreen extends StatelessWidget {
       case 'Visas':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const VisaScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const VisaScreen()),
         );
         break;
 
@@ -338,9 +336,7 @@ class HomeScreen extends StatelessWidget {
       case 'Omra':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const OmraScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const OmraScreen()),
         );
         break;
 
@@ -348,9 +344,7 @@ class HomeScreen extends StatelessWidget {
       case 'Contact':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => const ContactScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const ContactScreen()),
         );
         break;
     }
@@ -378,9 +372,7 @@ class HomeScreen extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => page,
-          ),
+          MaterialPageRoute(builder: (_) => page),
         );
       },
       child: Container(
@@ -388,33 +380,19 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius:
-          BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12),
           boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 6,
-            )
+            BoxShadow(color: Colors.black12, blurRadius: 6)
           ],
         ),
         child: Column(
           children: [
-            Icon(
-              icon,
-              size: 40,
-              color: Colors.orange,
-            ),
+            Icon(icon, size: 40, color: Colors.orange),
             const SizedBox(height: 10),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 16,
-              ),
-            ),
+            Text(title, style: const TextStyle(fontSize: 16)),
           ],
         ),
       ),
     );
   }
 }
-
